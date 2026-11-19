@@ -31,7 +31,7 @@ static plume::PluginCoreBuilder<HookPluginCoreDefault> hook_plugincore_Default_B
 HookPluginCoreDefault::HookPluginCoreDefault(const eckit::Configuration& conf) : PluginCore(conf) {}
 
 void HookPluginCoreDefault::run() {
-    eckit::Log::info() << "HookPluginCoreDefault running at hook point: " << currentHook() << std::endl;
+    eckit::Log::info() << "HookPluginCoreDefault running" << std::endl;
     bumpCounter(modelData(), "count-D");
 }
 

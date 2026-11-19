@@ -10,6 +10,7 @@
  */
 #pragma once
 
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -94,25 +95,10 @@ public:
     /**
      * @brief run the plugincore at a specific hook point
      *
-     * @param hook
+     * The plugincore is not told the name of the hook point: it is run with the parameters that the plugin
+     * negotiated at that hook point in scope (see PluginCore::runScoped and ModelDataView::isInScope).
      */
     void run(const std::string& hook);
-
-    /**
-     * @brief is this plugin bound to the given hook point?
-     *
-     * @param hook
-     * @return true
-     * @return false
-     */
-    bool runsAt(const std::string& hook) const;
-
-    /**
-     * @brief Get the hook points this plugin has been accepted for
-     *
-     * @return const std::set<std::string>&
-     */
-    const std::set<std::string>& hooks() const;
 
     /**
      * @brief teardown the plugincore
@@ -139,6 +125,11 @@ private:
 
     // offered parameters
     PluginDecision decision_;
+
+    // hook point -> names of the params that the plugin negotiated at that hook point (its params "in scope"
+    // there). Resolved once from the decision; the union over the hook points is getRequiredParamNames(), i.e.
+    // the content of the plugin-facing data view.
+    std::map<std::string, std::set<std::string>> scopeAtHook_;
 };
 
 }  // namespace plume

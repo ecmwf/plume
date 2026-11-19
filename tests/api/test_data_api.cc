@@ -109,6 +109,15 @@ CASE("test_data_api") {
     EXPECT_PLUME_CODE_SUCCESS( plume_data_print(data_handle) );
 
     // finalise
+    // nothing is ever "in scope" on a model-facing handle (the query is meant for plugins, within a run),
+    // and asking for a param that does not exist is not an error
+    bool in_scope = true;
+    EXPECT_PLUME_CODE_SUCCESS( plume_data_is_in_scope(data_handle, "CC_I", &in_scope) );
+    EXPECT_NOT( in_scope );
+    in_scope = true;
+    EXPECT_PLUME_CODE_SUCCESS( plume_data_is_in_scope(data_handle, "no-such-param", &in_scope) );
+    EXPECT_NOT( in_scope );
+
     EXPECT_PLUME_CODE_SUCCESS( plume_data_delete_handle(data_handle) );
     EXPECT_PLUME_CODE_SUCCESS( plume_finalise() );
 }

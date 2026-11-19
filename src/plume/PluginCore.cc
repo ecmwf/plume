@@ -28,8 +28,29 @@ void PluginCore::grabData(data::ModelDataView data) {
 };
 
 
-void PluginCore::setCurrentHook(const std::string& hook) {
-    currentHook_ = hook;
+// Run with the given parameters in scope. The scope is lent to the plugin-facing view for the duration of run()
+// only (also when run() throws), so that isInScope() answers false outside a run.
+void PluginCore::runScoped(const std::set<std::string>& inScope) {
+
+    // a plugincore that has not been fed any data has no view to scope: just run it
+    if (!modelData_.has_value()) {
+        run();
+        return;
+    }
+
+    modelData_->setActiveScope(&inScope);
+    try {
+        run();
+    }
+    catch (...) {
+        if (modelData_.has_value()) {
+            modelData_->setActiveScope(nullptr);
+        }
+        throw;
+    }
+    if (modelData_.has_value()) {
+        modelData_->setActiveScope(nullptr);
+    }
 }
 
 
@@ -43,11 +64,6 @@ data::ModelDataView& PluginCore::modelData() {
 // PluginCore.h. (PLUME-82) needed only because views co-own model parameters; observer views would obviate it.
 void PluginCore::releaseData() {
     modelData_.reset();
-}
-
-
-const std::string& PluginCore::currentHook() const {
-    return currentHook_;
 }
 
 

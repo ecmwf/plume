@@ -35,8 +35,9 @@ with `Manager::run("<name>")`. A plugin says where it wants to run either in its
 (`requireHook()`) or through an optional `hooks:` list in its entry of the plume configuration,
 which *replaces* what the plugin declared and so lets a deployment re-target a plugin without
 recompiling it. The match is resolved during negotiation: a plugin asking for a hook point the
-model did not register is rejected. During its run a plugin can ask which hook point it is being
-called from, and after negotiation the model can ask which parameters a given hook point consumes
+model did not register is rejected. A plugin is not told which hook point it is being run at:
+during its run it can ask which of its parameters are in scope there (`isInScope()`) and which it
+may write (`isWritable()`). After negotiation the model can ask which parameters a given hook point consumes
 (`getActiveParamsAtHook()`, `isParamRequestedAtHook()`) so that it can refresh exactly that data.
 
 plume defines an implicit `"default"` hook point that is always registered. A plugin that declares
@@ -49,7 +50,9 @@ plugins that know nothing about hook points behave exactly as before.
 > dormant. The hook point summary that plume logs at the end of negotiation shows which plugins
 > ended up bound to which hook point.
 
-See `examples/example3.{cc,F90}` with `examples/plume_config_hooks.yml` for a worked example.
+See `examples/example3.{cc,F90}` with `examples/plume_config_hooks.yml` for a worked example. `examples/plume_config_hooks_params.yml`
+shows a plugin bound to two hook points that requests some parameters at one of them and other
+parameters at the other one.
 
 ### Requirements
 Build dependencies:

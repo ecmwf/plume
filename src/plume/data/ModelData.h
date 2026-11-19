@@ -83,6 +83,14 @@ private:
     std::string consumer_;
 
     /**
+     * @brief Names of the parameters in scope for the consumer of this view at the hook point being run.
+     *
+     * Non-owning and transient: lent by PluginCore::runScoped() for the duration of one PluginCore::run() call
+     * and null at any other time (and always null on the model-facing instance).
+     */
+    const std::set<std::string>* inScope_ = nullptr;
+
+    /**
      * @brief Returns the names of all parameters in the value map.
      */
     std::vector<std::string> getAvailableValues() const;
@@ -423,6 +431,38 @@ public:
     /// Returns the name of the plugin this ModelData view was filtered for.
     const std::string& consumer() const { return consumer_; }
 
+    /**
+     * @brief Whether the consumer of this view (a plugin) may write @p name now, i.e. within the current
+     *        Manager::run(hook) cycle: write access granted at that hook point and the slot still writable.
+     *
+     * Returns false when no write-back tracker is attached or outside a run cycle. Lets a plugin bound to several
+     * hook points find out whether a param is writable or read-only at the hook point it is being run at.
+     */
+    bool isWritable(const std::string& name) const;
+
+    /**
+     * @brief Whether @p name is in scope for the consumer of this view (a plugin) at the hook point being run,
+     *        i.e. whether the plugin negotiated that param at that hook point.
+     *
+     * A param required with a hook scope is in scope only at the hook points of its scope; a param required
+     * without one is in scope at every hook point the plugin is bound to. The answer comes from the negotiation
+     * outcome: it does not tell whether the model has refreshed the value (see isUpdated()), and it does not
+     * depend on write-back being in use.
+     *
+     * Returns false outside a run (plugin setup and teardown), for a param the plugin did not negotiate, and on
+     * the model-facing instance. Never throws. Reading a param that is not in scope is still permitted: the value
+     * is whatever is in memory and may be stale.
+     */
+    bool isInScope(const std::string& name) const { return inScope_ != nullptr && inScope_->count(name) > 0; }
+
+    /**
+     * @brief Set (or clear, with nullptr) the names of the params in scope for the current run() call.
+     *
+     * Plume-internal: called by PluginCore::runScoped() around PluginCore::run(). Not reachable by plugins
+     * (ModelDataView does not re-publish it). The pointed set must outlive the run() call.
+     */
+    void setActiveScope(const std::set<std::string>* inScope) { inScope_ = inScope; }
+
     // -------------------------------------------------------------------------
     // Write-back interface — Model-facing (called by the model after each run())
     // -------------------------------------------------------------------------
@@ -438,7 +478,7 @@ public:
      * @brief Acknowledge that the model has ingested the written value for @p name.
      *
      * Advances the slot from PENDING → ACKNOWLEDGED. Must be called for every parameter returned by
-     * pendingWritebacks() before the next run() cycle.
+     * pendingWritebacks() before the param can be written again (in a later run(hook) cycle).
      *
      * @throws eckit::BadValue if the tracker is not attached.
      */

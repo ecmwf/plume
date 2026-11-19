@@ -20,7 +20,7 @@
 
 // plugincore
 extern "C" void plugincore_setup__@PLUGIN_NAME@__@PLUGINCORE_NAME@(void* config, void* modelData);
-extern "C" void plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@(void* config, void* modelData, const char* hook);
+extern "C" void plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@(void* config, void* modelData);
 extern "C" void plugincore_teardown__@PLUGIN_NAME@__@PLUGINCORE_NAME@(void* config, void* modelData);
 
 
@@ -36,7 +36,7 @@ public:
     }
 
     void run() override {
-        plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@(&config_, &modelData(), currentHook().c_str());
+        plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@(&config_, &modelData());
     }
 
     virtual void teardown() override {

@@ -14,7 +14,14 @@ namespace plume {
 
 
 PluginHandler::PluginHandler(Plugin& plugin, const PluginConfig& config, const PluginDecision& decision) :
-    pluginRef_{plugin}, config_{config}, decision_{decision} {}
+    pluginRef_{plugin}, config_{config}, decision_{decision} {
+
+    // resolve once which params are in scope at each of the hook points the plugin has been accepted for
+    // (same "derived" flavour as getRequiredParamNames(), which is what the plugin-facing view is filtered with)
+    for (const auto& hook : decision_.agreedHooks()) {
+        scopeAtHook_[hook] = decision_.offeredParamNamesAtHook(hook);
+    }
+}
 
 
 void PluginHandler::activate(std::unique_ptr<PluginCore> plugincorePtr) {
@@ -56,20 +63,11 @@ void PluginHandler::run() {
 
 
 void PluginHandler::run(const std::string& hook) {
-    // let the plugincore know where it is being called from, then run it
-    plugincorePtr_->setCurrentHook(hook);
-    plugincorePtr_->run();
-}
-
-
-bool PluginHandler::runsAt(const std::string& hook) const {
-    const auto& hooks = decision_.agreedHooks();
-    return hooks.find(hook) != hooks.end();
-}
-
-
-const std::set<std::string>& PluginHandler::hooks() const {
-    return decision_.agreedHooks();
+    // The plugincore is not told where it is being called from: it is run with the params that the plugin
+    // negotiated at this hook point in scope. A hook point the plugin is not bound to has nothing in scope.
+    static const std::set<std::string> nothingInScope;
+    auto it = scopeAtHook_.find(hook);
+    plugincorePtr_->runScoped(it == scopeAtHook_.end() ? nothingInScope : it->second);
 }
 
 

@@ -13,6 +13,7 @@
 #include <iostream>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 
 #include "eckit/config/Configuration.h"
@@ -85,13 +86,17 @@ public:
     void releaseData();
 
     /**
-     * @brief Tell the plugincore which hook point it is about to be run at.
+     * @brief Run the plugincore with a given set of parameters in scope.
      *
-     * Called by the PluginHandler immediately before run(). Not meant to be called by plugins.
+     * Called by the PluginHandler, which passes the names of the parameters that the plugin negotiated at the
+     * hook point being run. For the duration of run() those are the parameters for which
+     * modelData().isInScope(name) answers true; the scope is cleared when run() returns or throws, so that the
+     * query answers false outside a run (setup, teardown). The plugincore is never told the name of the hook
+     * point. Not meant to be called by plugins.
      *
-     * @param hook
+     * @param inScope names of the parameters in scope; must outlive the call
      */
-    void setCurrentHook(const std::string& hook);
+    void runScoped(const std::set<std::string>& inScope);
 
     /**
      * @brief Setup
@@ -119,16 +124,6 @@ protected:
 
     data::ModelDataView& modelData();
 
-    /**
-     * @brief The hook point this plugincore is currently being run at.
-     *
-     * Only meaningful from within run(). A plugincore bound to several hook points can use this
-     * to tell them apart.
-     *
-     * @return const std::string&
-     */
-    const std::string& currentHook() const;
-
 private:
 
     /** @brief Plugin-facing model data view.
@@ -138,8 +133,6 @@ private:
      * it is engaged, turning premature access into a clear error.
      */
     std::optional<data::ModelDataView> modelData_;
-
-    std::string currentHook_{DEFAULT_HOOK};
 };
 
 

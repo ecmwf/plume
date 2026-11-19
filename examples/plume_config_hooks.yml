@@ -17,20 +17,20 @@ plugins:
     parameters:
       -
         - name: config-param-1
-          type: int
+          type: INT
         - name: config-param-2
-          type: double
+          type: DOUBLE
         - name: config-param-3
-          type: atlas_field
+          type: ATLAS_FIELD
         - name: config-param-4
-          type: atlas_field
+          type: ATLAS_FIELD
         - name: config-param-5
-          type: atlas_field
+          type: ATLAS_FIELD
       -
         - name: config-param-1
-          type: int
+          type: INT
         - name: config-param-3
-          type: int
+          type: INT
     core-config:
       exceptions-dump-trace: true
       key-2: val-2
