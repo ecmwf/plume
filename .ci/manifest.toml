@@ -24,6 +24,7 @@ repo = "ecmwf/fckit"
 package = "fckit"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
+when = { fortran-compiler = ["gfortran-13"] }
 
 [[deps]]
 repo = "ecmwf/eccodes"
@@ -39,6 +40,12 @@ triggers = ["upstream-change", "rebuild-request"]
 job-script = "./.ci/runner/build.sh.j2"
 build-type = "RelWithDebInfo"
 runs-on = "ubuntu-latest"
+
+[[matrix.build.include]]
+cxx-compiler = "clang++-18"
+c-compiler = "clang-18"
+container = "eccr.ecmwf.int/public-ci-images/ubuntu24.04-clang18:latest"
+platform = "ubuntu-24.04"
 
 [[matrix.build.include]]
 cxx-compiler = "g++-13"
