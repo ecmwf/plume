@@ -1,0 +1,19 @@
+{
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "cacheVariables": {
+        "ENABLE_NWP_EMULATOR": "ON",
+        "ENABLE_NWP_EMULATOR_SINGLE_PRECISION": "ON",
+        "ENABLE_NWP_EMULATOR_DOUBLE_PRECISION": "ON",
+        "ENABLE_PYTHON_NWP_EMULATOR_INTERFACE": "OFF"
+      },
+      "name": "ci"
+    }
+  ],
+  "version": 3
+}
