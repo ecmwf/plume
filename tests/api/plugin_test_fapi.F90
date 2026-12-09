@@ -36,14 +36,25 @@ bind(C, name="plugincore_setup_fapi")
     call plume_check(fapi_data%print())
 end subroutine
 
-subroutine plugincore_run_fapi() &
+subroutine plugincore_run_fapi(conf_cptr, data_cptr) &
 bind(C, name="plugincore_run_fapi")
+    type(c_ptr), intent(in), value :: conf_cptr
+    type(c_ptr), intent(in), value :: data_cptr
     write(*,*) "plugincore_run_fapi called, with data"
     call plume_check(fapi_data%print())
+
+    ! A plugin is not told which hook point it is being run at: it asks which params are in scope.
+    ! This plugin negotiates no param, so the answer is always negative (and it is not an error).
+    if (fapi_data%is_in_scope("I")) then
+        write(*,*) "plugincore_run_fapi: param I unexpectedly in scope"
+        error stop 1
+    end if
 end subroutine
 
-subroutine plugincore_teardown_fapi() &
+subroutine plugincore_teardown_fapi(conf_cptr, data_cptr) &
 bind(C, name="plugincore_teardown_fapi")
+    type(c_ptr), intent(in), value :: conf_cptr
+    type(c_ptr), intent(in), value :: data_cptr
     write(*,*) "plugincore_teardown_fapi called, with data"
     call plume_check(fapi_data%print())
     call plume_check(fapi_data%finalise())

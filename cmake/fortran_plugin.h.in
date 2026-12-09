@@ -35,7 +35,7 @@ public:
         plugincore_setup__@PLUGIN_NAME@__@PLUGINCORE_NAME@(&config_, &modelData());
     }
 
-    void run() override { 
+    void run() override {
         plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@(&config_, &modelData());
     }
 
@@ -67,6 +67,7 @@ public:
     plume::Protocol negotiate() override {
         plume::Protocol protocol;
         @REQUIRED_PARAM_LIST@
+        @REQUIRED_HOOK_LIST@
         return protocol;
     }
 

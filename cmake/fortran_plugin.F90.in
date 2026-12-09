@@ -47,13 +47,19 @@ bind(C, name="plugincore_setup__@PLUGIN_NAME@__@PLUGINCORE_NAME@")
     call plugincore_setup__@PLUGIN_NAME@(@PLUGIN_NAME@_configuration, @PLUGIN_NAME@_data)
 end subroutine
 
-subroutine internal_plugincore_run__@PLUGINCORE_NAME@() &
+subroutine internal_plugincore_run__@PLUGINCORE_NAME@(conf_cptr, data_cptr) &
 bind(C, name="plugincore_run__@PLUGIN_NAME@__@PLUGINCORE_NAME@")
+    type(c_ptr), intent(in), value :: conf_cptr
+    type(c_ptr), intent(in), value :: data_cptr
+
     call plugincore_run__@PLUGIN_NAME@(@PLUGIN_NAME@_configuration, @PLUGIN_NAME@_data)
 end subroutine
 
-subroutine internal_plugincore_teardown__@PLUGINCORE_NAME@() &
+subroutine internal_plugincore_teardown__@PLUGINCORE_NAME@(conf_cptr, data_cptr) &
 bind(C, name="plugincore_teardown__@PLUGIN_NAME@__@PLUGINCORE_NAME@")
+    type(c_ptr), intent(in), value :: conf_cptr
+    type(c_ptr), intent(in), value :: data_cptr
+
     call plugincore_teardown__@PLUGIN_NAME@(@PLUGIN_NAME@_configuration, @PLUGIN_NAME@_data)
 
     ! finalise the data structure

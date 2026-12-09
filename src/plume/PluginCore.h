@@ -13,11 +13,13 @@
 #include <iostream>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 
 #include "eckit/config/Configuration.h"
 #include "eckit/exception/Exceptions.h"
 
+#include "plume/Hook.h"
 #include "plume/data/ModelDataView.h"
 
 
@@ -82,6 +84,19 @@ public:
      *       refactor.
      */
     void releaseData();
+
+    /**
+     * @brief Run the plugincore with a given set of parameters in scope.
+     *
+     * Called by the PluginHandler, which passes the names of the parameters that the plugin negotiated at the
+     * hook point being run. For the duration of run() those are the parameters for which
+     * modelData().isInScope(name) answers true; the scope is cleared when run() returns or throws, so that the
+     * query answers false outside a run (setup, teardown). The plugincore is never told the name of the hook
+     * point. Not meant to be called by plugins.
+     *
+     * @param inScope names of the parameters in scope; must outlive the call
+     */
+    void runScoped(const std::set<std::string>& inScope);
 
     /**
      * @brief Setup

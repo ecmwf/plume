@@ -16,6 +16,9 @@
 #include "plume/data/ModelData.h"
 
 namespace plume {
+
+class PluginCore;
+
 namespace data {
 
 /**
@@ -80,6 +83,12 @@ public:
     // Write model values back within the authorised write-back protocol.
     using ModelData::writeParam;
 
+    // May this plugin write a param at the hook point it is being run at?
+    using ModelData::isWritable;
+
+    // Did this plugin negotiate a param at the hook point it is being run at? (false outside a run)
+    using ModelData::isInScope;
+
     // Query updated state and availability.
     using ModelData::hasParameter;
     using ModelData::isUpdated;
@@ -90,6 +99,11 @@ public:
 
     // Identity of the plugin this view was filtered for (read-only).
     using ModelData::consumer;
+
+private:
+    // The PluginCore base class (and only it: friendship is not inherited by the plugincores written by plugin
+    // authors) sets the params in scope around each run() call, through ModelData::setActiveScope().
+    friend class plume::PluginCore;
 };
 
 }  // namespace data

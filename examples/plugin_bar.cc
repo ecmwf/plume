@@ -31,6 +31,15 @@ static plume::PluginCoreBuilder<PluginCoreBar> runnable_plugincore_BarBuilder_;
 PluginCoreBar::PluginCoreBar(const eckit::Configuration& conf) : PluginCore(conf) {}
 
 void PluginCoreBar::run() {
+    // A plugin is not told which hook point it is being run at. A plugin bound to several hook points
+    // (see plume_config_hooks_params.yml) asks instead which of its parameters are in scope, i.e. which
+    // ones it requested at the hook point being run.
+    for (const std::string name : {"config-param-1", "config-param-2", "config-param-3"}) {
+        if (modelData().hasParameter(name)) {
+            eckit::Log::info() << "Plugin Bar: parameter " << name << " is "
+                               << (modelData().isInScope(name) ? "in scope" : "not in scope") << std::endl;
+        }
+    }
 
     eckit::Log::info() << "Plugin Bar running..." << std::endl;
 

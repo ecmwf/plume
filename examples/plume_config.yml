@@ -1,3 +1,6 @@
+# Neither plugin declares a hook point, so both are bound to the implicit "default" hook point
+# and run wherever the model calls plume::Manager::run().
+# See plume_config_hooks.yml for a configuration that re-targets a plugin onto a named hook point.
 verbose: true
 plugins:
   - name: PluginFoo
@@ -7,20 +10,20 @@ plugins:
     parameters:
       -
         - name: config-param-1
-          type: int
+          type: INT
         - name: config-param-2
-          type: double
+          type: DOUBLE
         - name: config-param-3
-          type: atlas_field
+          type: ATLAS_FIELD
         - name: config-param-4
-          type: atlas_field
+          type: ATLAS_FIELD
         - name: config-param-5
-          type: atlas_field
+          type: ATLAS_FIELD
       -
         - name: config-param-1
-          type: int
+          type: INT
         - name: config-param-3
-          type: int
+          type: INT
     core-config:
       exceptions-dump-trace: true
       key-2: val-2
