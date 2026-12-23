@@ -54,7 +54,7 @@ jobs:
       - id: r
         uses: ecmwf/ci-infrastructure/actions/resolve-deps@main
         with:
-          matrix: build,build-hpc
+          matrix: build,build-hpc,python
           token: ${{ steps.mint.outputs.token }}
           rebuild-missing: 'true'
       - name: Wait for the deps of build
@@ -207,6 +207,47 @@ jobs:
           work-dir: ${{ vars.HPC_CI_WORK_DIR }}
           remote-work-dir: ${{ vars.HPC_CI_REMOTE_WORK_DIR }}
 
+  python:
+    needs: [ci-approval, resolve, rebuild-producers, build]
+    name: python (${{ matrix._resolved['job-name'] }})
+    runs-on: ${{ matrix['runs-on'] }}
+    container:
+      image: ${{ matrix.container || '' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.resolve.outputs.matrices).python }}
+    steps:
+      - name: Announce image
+        uses: ecmwf/ci-infrastructure/actions/announce-image@main
+      - id: mint
+        uses: ecmwf/ci-infrastructure/actions/mint-token@main
+        with:
+          client-id: ${{ vars.CI_READER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_READER_APP_PRIVATE_KEY }}
+          repositories: atlas,ecbuild,eccodes,eckit,fckit,plume,stack-dependencies
+          permissions: contents:read actions:read
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch resolved deps
+        id: deps
+        uses: ecmwf/ci-infrastructure/actions/fetch-deps@main
+        with:
+          deps-json: ${{ toJSON(matrix._resolved.deps) }}
+          token: ${{ steps.mint.outputs.token }}
+      - name: Print dependency table
+        uses: ecmwf/ci-infrastructure/actions/print-dep-table@main
+        with:
+          resolved: ${{ toJSON(matrix._resolved) }}
+      - name: Run
+        id: build
+        uses: ecmwf/ci-infrastructure/actions/run-job-script@main
+        with:
+          job-script: ${{ matrix.job-script }}
+          matrix-leg: ${{ toJSON(matrix) }}
+          package: plume
+          cmake-prefix-path: ${{ steps.deps.outputs.cmake-prefix-path }}
+
   collect-result-hpc:
     name: collect HPC results
     if: always() && needs['hpc-gate'].outputs.run == 'true'
@@ -223,7 +264,7 @@ jobs:
   ci-result:
     name: collect results
     if: always()
-    needs: [ci-approval, hpc-gate, resolve, build]
+    needs: [ci-approval, hpc-gate, resolve, build, python]
     runs-on: ubuntu-latest
     permissions:
       statuses: write

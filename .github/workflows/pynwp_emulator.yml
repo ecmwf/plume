@@ -220,6 +220,7 @@ jobs:
           export FINDLIBS_DISABLE_PACKAGE=yes
           export FINDLIBS_DISABLE_PYTHON=yes
           export OMPI_MCA_rmaps_base_oversubscribe=1
+          export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe  # the same for OpenMPI 5
           cmake \
             -B plume-build \
             -S plume-src \
