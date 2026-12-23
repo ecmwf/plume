@@ -12,25 +12,28 @@ repo = "ecmwf/eckit"
 package = "eckit"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
+options = "mpi"
 
 [[deps]]
 repo = "ecmwf/atlas"
 package = "atlas"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
+options = "mpi"
 
 [[deps]]
 repo = "ecmwf/fckit"
 package = "fckit"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
+options = "mpi"
 
 [[deps]]
 repo = "ecmwf/eccodes"
 package = "eccodes"
 ref = "develop"
 compiler-inputs = ["cxx-compiler"]
-options = "eckit-geo"
+options = "eckit-geo-mpi"
 
 [matrix.build]
 triggers = ["upstream-change", "rebuild-request"]
@@ -44,7 +47,7 @@ runs-on = "ubuntu-latest"
 cxx-compiler = "g++-13"
 c-compiler = "gcc-13"
 fortran-compiler = "gfortran-13"
-container = "eccr.ecmwf.int/public-ci-images/ubuntu24.04-gcc13-gfortran13:latest"
+container = "eccr.ecmwf.int/public-ci-images/ubuntu24.04-gcc13-gfortran13-openmpi:latest"
 platform = "ubuntu-24.04"
 
 
@@ -59,7 +62,7 @@ site = "hpc-batch"
 platform = "hpc-atos-gnu"
 # gcc/old, not a version number: as of now gives you 8.5.0
 # `module avail gcc` lists no 8.5.0 to pin directly.
-modules = ["load prgenv/gnu", "unload gcc", "load gcc/old", "load cmake", "load ninja", "load python3/3.12.9-01", "load aec/1.1.6"]
+modules = ["load prgenv/gnu", "unload gcc", "load gcc/old", "load cmake", "load ninja", "load python3/3.12.9-01", "load openmpi", "load aec/1.1.6"]
 c-compiler-binary = "gcc"
 cxx-compiler-binary = "g++"
 fortran-compiler-binary = "gfortran"
@@ -71,7 +74,7 @@ time = "01:00:00"
 cxx-compiler = "icpc-2023.2.0"
 fortran-compiler = "ifort-2023.2.0"
 platform = "hpc-atos-intel"
-modules = ["load prgenv/intel", "unload intel", "load intel/2023.2.0", "load cmake", "load ninja", "load python3/3.12.9-01", "load aec/1.1.6"]
+modules = ["load prgenv/intel", "unload intel", "load intel/2023.2.0", "load cmake", "load ninja", "load python3/3.12.9-01", "load hpcx-openmpi/2.21.3", "load aec/1.1.6"]
 c-compiler-binary = "icc"
 cxx-compiler-binary = "icpc"
 fortran-compiler-binary = "ifort"
@@ -80,10 +83,19 @@ fortran-compiler-binary = "ifort"
 cxx-compiler = "icpx-2025.3.1"
 fortran-compiler = "ifx-2025.3.1"
 platform = "hpc-atos-intel"
-modules = ["load prgenv/intel-llvm", "unload intel", "load intel/2025.3.1", "load cmake", "load ninja", "load python3/3.12.9-01", "load aec/1.1.6"]
+modules = ["load prgenv/intel-llvm", "unload intel", "load intel/2025.3.1", "load cmake", "load ninja", "load python3/3.12.9-01", "load hpcx-openmpi/2.21.3", "load aec/1.1.6"]
 c-compiler-binary = "icx"
 cxx-compiler-binary = "icpx"
 fortran-compiler-binary = "ifx"
+
+[[matrix.build-hpc.include]]
+cxx-compiler = "g++-15"
+fortran-compiler = "gfortran-15"
+platform = "hpc-atos-gnu"
+modules = ["load prgenv/gnu", "unload gcc", "load gcc/15.2.0", "load cmake", "load ninja", "load python3/3.12.9-01", "load hpcx-openmpi/2.21.3", "load aec/1.1.6"]
+c-compiler-binary = "gcc"
+cxx-compiler-binary = "g++"
+fortran-compiler-binary = "gfortran"
 
 [matrix.build-hpc]
 execution = "hpc-atos"
