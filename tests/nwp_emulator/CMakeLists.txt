@@ -46,7 +46,7 @@ foreach(prec sp dp)
             ENVIRONMENT TEST_DATA_DIR=${test_nwp_emulator_files_dir}
             MPI         3
             CONDITION   eckit_HAVE_MPI
-            TEST_DEPENDS test_nwp_emulator_files
+            TEST_DEPENDS plume_test_nwp_emulator_files
         )
 
         ecbuild_add_test(

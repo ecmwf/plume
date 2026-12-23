@@ -1,0 +1,7 @@
+{% extends "ci-infrastructure/cmake-runner.sh.j2" %}
+{% block set_environment %}
+{% import "ci-infrastructure/python.j2" as py %}
+{{ py.get_python_via_uv(python_version) }}
+uv pip install findlibs pytest pyyaml
+CI_SOURCE_DIR="$CI_SOURCE_DIR/.ci/packages/plume-python"
+{% endblock %}

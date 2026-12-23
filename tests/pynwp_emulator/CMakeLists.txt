@@ -12,11 +12,13 @@ set(PYNWP_EMULATOR_PYTHONPATH
 )
 
 #prevent findlibs in pynwp_emulator to pickup any globally installed plume
-set(PYNWP_EMULATOR_FINDLIBS_ENV
-    "PLUME_NWP_EMULATOR_DP_DIR=${CMAKE_BINARY_DIR}"
-    "PLUME_NWP_EMULATOR_SP_DIR=${CMAKE_BINARY_DIR}"
-    "FINDLIBS_DISABLE_PACKAGE=yes"
-)
+if(NOT DEFINED PYNWP_EMULATOR_FINDLIBS_ENV)
+    set(PYNWP_EMULATOR_FINDLIBS_ENV
+        "PLUME_NWP_EMULATOR_DP_DIR=${CMAKE_BINARY_DIR}"
+        "PLUME_NWP_EMULATOR_SP_DIR=${CMAKE_BINARY_DIR}"
+        "FINDLIBS_DISABLE_PACKAGE=yes"
+    )
+endif()
 
 # Binding surface tests — no test data required.
 ecbuild_add_test(
